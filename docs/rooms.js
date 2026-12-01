@@ -3,8 +3,8 @@ import { captchaField,captchaToken,captchaError,resetCaptcha } from './captcha.j
 import { books,chapters } from './content.js';
 import { questions } from './questions.js';
 import { page,heading,links,verseBlock,empty } from './pages.js';
-import { asmaGroups,quranTopics,surahInfo,surahTitle,loadSurah,surahQuiz } from './study.js';
-import { drafts,poolFor,randomRounds } from './quiz-core.js';
+import { asmaGroups,asmaSetTitle,selectedAsmaNames,nameRoomLimit,quranTopics,surahInfo,surahTitle,loadSurah,surahQuiz } from './study.js';
+import { drafts,poolFor,roomRoundsFor } from './quiz-core.js';
 import { option,quizName,quizStimulus } from './quiz.js';
 import { esc,t,tr,route,anchor,button,setNotice,read,save } from './ui.js';
 
@@ -62,13 +62,14 @@ const selections = offer => [
   ...Object.entries(quranTopics).map(([key,topic])=>({parts:['quran',key],name:topic.title})),
   ...(offer[0]==='surah'&&surahInfo(offer[1])?[{parts:offer,name:surahTitle(surahInfo(offer[1]))}]:[]),
   ...(offer[0]==='names'&&offer[1]==='name'?[{parts:offer,name:[quizName(offer),quizName(offer)]}]:[]),
+  ...(offer[0]==='names'&&offer[1]==='set'?[{parts:offer,name:asmaSetTitle(offer[2])}]:[]),
   ...drafts().map(x=>({parts:['custom',x.id],name:x.title}))
 ];
 const roomTitle = parts=> {
   const [kind,x,y]=parts;
   if(kind==='surah')return surahInfo(x)?surahTitle(surahInfo(x)):null;
   if(kind==='quran')return Object.hasOwn(quranTopics,x)?quranTopics[x].title:null;
-  if(kind==='names')return (Object.hasOwn(asmaGroups,x)?asmaGroups[x]:null)||['Имена Аллаха','Names of Allah'];
+  if(kind==='names')return x==='set'?asmaSetTitle(y):(Object.hasOwn(asmaGroups,x)?asmaGroups[x]:null)||['Имена Аллаха','Names of Allah'];
   if(kind==='custom')return drafts().find(q=>q.id===x)?.title;
   if(kind==='chapter')return chapters.find(ch=>ch.id===y)?.title;
   return x==='women'?['Женщины Корана и сиры','Women in the Quran and Sira']:['Пророки в Коране','Prophets in the Quran'];
@@ -84,7 +85,14 @@ export function roomPage(parts) {
     (saved.phase==='finished'?t('Последняя комната','Last room'):t('Ты уже в комнате','You already have a room'))+
     '</strong><p class="muted">'+esc(saved.code)+'</p></div>'+
     anchor(saved.phase==='finished'?t('Открыть результаты','Open results'):t('Вернуться в игру','Resume game'),route('room','join',saved.code),'primary')+'</div>':'';
-  const offer=parts.length&&!code?parts:['chapter','ismail','hijra'];
+  const isNameSet=parts[0]==='names'&&parts[1]==='set';
+  const chosenNames=isNameSet?selectedAsmaNames(parts[2]):[];
+  const requested=isNameSet&&chosenNames.length===0?[]:parts;
+  const offer=requested.length&&!code?requested:['chapter','ismail','hijra'];
+  const canHost=chosenNames.length<=nameRoomLimit;
+  const tooManyNames=canHost?'':'<p class="muted">'+t('Для комнаты выбери до '+nameRoomLimit+' имён.',
+    'Choose up to '+nameRoomLimit+' names for a room.')+'</p>'+
+    anchor(t('Изменить выбор','Change selection'),route('quizzes','names'),'compact');
   const solo=address(route('play',...offer));
   const options=selections(offer);
   return page(heading(t('Квиз с друзьями','Quiz with friends'))+resume+
@@ -94,15 +102,17 @@ export function roomPage(parts) {
       (offer[0]==='custom'?'<p class="section-panel">'+anchor(t('Поделиться своим квизом','Share a custom quiz'),route('editor',offer[1]),'compact')+'</p>':invite(solo))+'</div>'+
       '<div class="panel"><h2>'+t('Комната с ведущей','Hosted room')+'</h2><p class="section-panel">'+
       t('Совместная игра, ники и общий результат появятся после подключения Supabase владельцем сайта.','Live play, nicknames, and a shared score appear after the site owner connects Supabase.')+'</p></div></div>':
-      '<div class="room-grid">'+(cloud.account()?hostCard(options,offer):loginCard())+joinCard(code)+'</div>'));
+      '<div class="room-grid">'+(canHost?(cloud.account()?hostCard(options,offer):loginCard(offer)):'<div class="panel stack">'+tooManyNames+'</div>')+joinCard(code)+'</div>'));
 }
 const hostCard=(options,offer)=>'<div class="panel tinted stack"><h2>'+t('Открыть комнату','Open a room')+'</h2><p class="muted">'+esc(cloud.account()?.email)+'</p>'+
   '<form class="room-form" data-form="room-create"><label class="field">'+t('Квиз','Quiz')+'<select class="select" name="quiz">'+
   options.map(o=>'<option value="'+esc(o.parts.join('/'))+'" '+(o.parts.join('/')===offer.join('/')?'selected':'')+'>'+esc(tr(o.name))+'</option>').join('')+
   '</select></label>'+submit(t('Создать комнату','Create room'))+'</form>'+button(t('Выйти','Sign out'),'room-signout','compact')+'</div>';
-const loginCard=()=>'<div class="panel tinted stack"><h2>'+t('Я ведущая','I’m the host')+'</h2>'+
+const loginCard=offer=>'<div class="panel tinted stack"><h2>'+t('Я ведущая','I’m the host')+'</h2>'+
+  (offer[0]==='names'&&offer[1]==='set'?'<p class="muted">'+esc(tr(asmaSetTitle(offer[2])))+'</p>':'')+
   '<form class="room-form" data-form="room-email"><label class="field">'+t('Почта','Email')+
-  input('email','you@example.com','email','autocomplete="email" value="'+esc(waitingEmail)+'"')+'</label>'+captchaField()+submit(t('Получить ссылку','Send sign-in link'))+'</form>'+
+  input('email','you@example.com','email','autocomplete="email" value="'+esc(waitingEmail)+'"')+'</label>'+
+  '<input type="hidden" name="offer" value="'+esc(offer.join('/'))+'">'+captchaField()+submit(t('Получить ссылку','Send sign-in link'))+'</form>'+
   (waitingEmail?'<form class="room-form" data-form="room-code"><label class="field">'+t('Код из письма','Code from email')+
     input('token','123456','text','inputmode="numeric" maxlength="10"')+'</label>'+submit(t('Войти по коду','Sign in with code'))+'</form>':'')+'</div>';
 const joinCard=(code)=>'<div class="panel stack"><h2>'+t('Я игрок','I’m a player')+'</h2><form class="room-form" data-form="room-join">'+
@@ -254,7 +264,7 @@ export async function roomForm(form, rerender, navigate) {
       if(managedCode===code){managedCode='';monitorRoom(['join',code],rerender);}
     } else if(kind==='room-email'){
       waitingEmail=val('email');
-      const url=new URL(location.href);url.search='';url.hash=route('room');
+      const url=new URL(location.href);url.search='';url.hash=route('room',...val('offer').split('/'));
       await cloud.sendSignInEmail(waitingEmail,url.href,captchaToken(form));
       setNotice(t('Открой письмо в этом браузере.','Open the email in this browser.'));rerender();
     } else if(kind==='room-code'){
@@ -262,8 +272,9 @@ export async function roomForm(form, rerender, navigate) {
     } else if(kind==='room-create'){
       const parts=val('quiz').split('/');
       const pool=parts[0]==='surah'?surahQuiz(Number(parts[1]),await loadSurah(Number(parts[1]))):poolFor(parts,drafts(),questions);
-      if(!pool.length)throw new Error('invalid_questions');
-      const packed=randomRounds(pool).slice(0,40).map(({q,choices})=>({
+      const rounds=roomRoundsFor(parts,pool);
+      if(!rounds.length)throw new Error('invalid_questions');
+      const packed=rounds.map(({q,choices})=>({
         prompt:q.prompt,options:choices.map(i=>q.options[i]),answer:choices.indexOf(q.correct),review:q.review,refs:q.refs,verse:q.verse,tip:q.tip,audio:q.audio,arabic:q.arabic,format:q.format
       }));
       const code=await cloud.rpc('create_room',{p_title:roomTitle(parts),p_questions:packed});

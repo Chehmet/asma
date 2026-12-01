@@ -33,7 +33,7 @@ const femaleIds = new Set(women.map(p=>p.id));
 const positions = scope => scope === 'women' ? posWomen : scope === 'muhammad' ? posMuh : posAll;
 const navLinks = [
  ['prophets','yaqub','Пророки','Prophets'],
- ['muhammad','muttalib','Род Мухаммада ﷺ','Muhammad’s family'],
+ ['muhammad','muhammad','Мухаммад ﷺ','Muhammad ﷺ'],
  ['women','khadija','Женщины','Women']
 ];
 
@@ -42,7 +42,7 @@ export function treePage(id, forceScope) {
   const selected = positions(scope)[id] ? id : scope === 'muhammad' ? 'muttalib' : scope === 'women' ? 'khadija' : 'yaqub';
   return '<section class="atlas" data-tree data-person="'+esc(selected)+'" data-scope="'+scope+'">'+
     '<div class="atlas-sky"></div><div class="atlas-top"><div><div class="atlas-kicker">'+t('ПРОРОКИ И ИХ СЕМЬИ','PROPHETS AND THEIR FAMILIES')+'</div><h1>'+t('Семейное древо','Family tree')+'</h1></div>'+
-    '<div class="atlas-tools"><div class="atlas-tabs">'+navLinks.map(([path,node,ru,en])=>'<a href="'+route('tree',node,path)+'" '+(scope===path?'aria-current="page"':'')+'>'+t(ru,en)+'</a>').join('')+'</div>'+
+    '<div class="atlas-tools"><nav class="atlas-tabs" aria-label="'+t('Разделы древа','Tree sections')+'">'+navLinks.map(([path,node,ru,en])=>'<a href="'+route('tree',node,path)+'" '+(scope===path?'aria-current="page"':'')+'>'+t(ru,en)+'</a>').join('')+'</nav>'+
     '<label class="atlas-search">'+icon('search',18)+'<input type="search" data-tree-search aria-label="'+t('Найти человека','Find a person')+'" placeholder="'+t('Найти имя','Search names')+'" autocomplete="off"></label><div class="atlas-results" hidden></div></div></div>'+
     '<div class="atlas-viewport" tabindex="0" aria-label="'+t('Схема родства. Стрелки перемещают схему, плюс и минус меняют масштаб.','Family graph. Arrow keys pan, plus and minus zoom.')+'"><div class="atlas-world"></div></div>'+
     '<div class="atlas-controls" aria-label="'+t('Управление масштабом','Zoom controls')+'">'+[['minus','zoom-out','Отдалить','Zoom out'],['focus','center','К выбранному человеку','Center selected'],['plus','zoom-in','Приблизить','Zoom in']].map(([symbol,key,ru,en])=>'<button type="button" data-graph="'+key+'" aria-label="'+t(ru,en)+'" title="'+t(ru,en)+'">'+icon(symbol,19)+'</button>').join('')+'</div>'+

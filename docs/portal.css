@@ -71,6 +71,37 @@
 .sira-cover { min-height:260px; margin-bottom:1.3rem; }
 .sira-cover h1,.sira-cover .page-heading p { color:#fff; }
 .sira-cover .page-heading { margin-top:0; }
+
+.quiz-subjects,.picker-grid { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:.65rem; }
+.quiz-subjects { margin:.75rem 0 1.15rem; }
+.quiz-subject { display:flex; align-items:center; gap:.7rem; min-width:0; text-decoration:none; padding:.78rem; }
+.quiz-subject strong { overflow-wrap:anywhere; }
+.quiz-subject .portal-icon { flex:none; }
+.quiz-subject[aria-current="page"] { background:var(--lav); border-color:#79a391; color:var(--strong); }
+.quiz-surah-picker { display:flex; flex-wrap:wrap; align-items:end; gap:.65rem; }
+.quiz-surah-picker .field { flex:1 1 16rem; }
+.name-quiz-picker fieldset { border:0; min-width:0; padding:0; margin:0; }
+.name-quiz-picker legend { padding:0; margin-bottom:.55rem; font-weight:650; }
+.picker-scroll { max-height:28rem; overflow:auto; padding:.2rem; }
+.picker-choice {
+  display:flex; align-items:center; gap:.65rem; min-width:0; padding:.65rem;
+  background:var(--surface); border:1px solid var(--line); border-radius:12px; cursor:pointer;
+}
+.picker-choice:hover,.picker-choice:focus-within { border-color:#79a391; }
+.picker-choice:has(input:checked) { background:var(--mint); border-color:#79a391; }
+.picker-choice input { flex:none; accent-color:var(--strong); inline-size:1.15rem; block-size:1.15rem; margin:0; }
+.picker-choice small { display:block; margin-top:.14rem; color:var(--muted); line-height:1.3; }
+.picker-choice .arabic { margin-inline-start:auto; color:var(--strong); font-size:1.25rem; }
+.picker-actions { display:flex; justify-content:space-between; align-items:center; gap:.65rem; flex-wrap:wrap; }
+.picker-actions [data-picker-count] { font-weight:650; }
+@media (max-width:740px) {
+  .picker-grid { grid-template-columns:repeat(2,minmax(0,1fr)); }
+  .quiz-subject { flex-direction:column; text-align:center; font-size:.86rem; padding:.58rem .3rem; }
+}
+@media (max-width:470px) {
+  .picker-grid { grid-template-columns:minmax(0,1fr); }
+}
+
 .atlas-pan { position:absolute; z-index:5; left:clamp(.8rem,3vw,2.4rem); top:50%; display:grid; grid-template-columns:repeat(3,38px); gap:4px; transform:translateY(-50%); }
 .atlas-pan .pan-up { grid-column:2; grid-row:1; }
 .atlas-pan .pan-left { grid-column:1; grid-row:2; }

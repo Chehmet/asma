@@ -5,8 +5,9 @@ import { books, chapters, women } from '../docs/content.js';
 import { prophets } from '../docs/prophets.js';
 import { familyEdges, personById, muttalibChildren } from '../docs/family.js';
 import { questions } from '../docs/questions.js';
-import { coverageFor,decodeShare,encodeShare,poolFor,randomRounds,validateQuiz } from '../docs/quiz-core.js';
-import { chapterPage, relativePage, womanPage } from '../docs/pages.js';
+import { coverageFor,decodeShare,encodeShare,poolFor,randomRounds,roomRoundsFor,validateQuiz } from '../docs/quiz-core.js';
+import { chapterPage, prophetPage, relativePage, womanPage } from '../docs/pages.js';
+import { quizCatalog } from '../docs/quiz.js';
 import { portalHome, QuranIndex, asmaPage } from '../docs/portal.js';
 import { asmaGroups, asmaNames, asmaQuiz, quranTopics, surahQuiz } from '../docs/study.js';
 import { surahs } from '../docs/surahs.js';
@@ -66,6 +67,34 @@ test('all 99 names have cards and bilingual quiz coverage',()=>{
   assert.match(asmaPage('name',13),/Ассоциация/);
 });
 
+test('a selected names quiz keeps every chosen name in solo and hosted play',()=>{
+  const keys=Object.keys(asmaGroups).slice(0,2);
+  const selected=asmaNames.filter(name=>keys.includes(name.group)).map(name=>name.id);
+  const parts=['names','set',selected.join(',')];
+  const set=poolFor(parts,[]);
+  checkBank(set);
+  assert.deepEqual(set.map(question=>Number(question.id.split('-').at(-1))), selected.flatMap(id=>[id,id,id]));
+  const two=poolFor(['names','set','99,1,1'],[]);
+  assert.deepEqual(two.map(question=>Number(question.id.split('-').at(-1))),[1,1,1,99,99,99]);
+  assert.deepEqual(poolFor(['names','set','1,unknown'],[]),[]);
+  const fifty=asmaNames.slice(0,50).map(name=>name.id);
+  for (const limit of [39,40,41]) {
+    const ids=fifty.slice(0,limit);
+    const selection=['names','set',ids.join(',')];
+    const rounds=roomRoundsFor(selection,poolFor(selection,[]));
+    if(limit===41)assert.equal(rounds.length,0);
+    else {
+      assert.equal(rounds.length,40);
+      assert.deepEqual([...new Set(rounds.map(({q})=>Number(q.id.split('-').at(-1))))].sort((a,b)=>a-b),ids);
+    }
+  }
+  assert.match(quizCatalog('names','groups'),/data-mode="groups"/);
+  assert.match(quizCatalog('names','individual'),/data-picker-search/);
+  assert.match(quizCatalog('quran'),/data-form="surah-quiz"/);
+  assert.doesNotMatch(quizCatalog('quran'),/#\/play\/chapter/);
+  assert.match(quizCatalog('sira'),/#\/play\/chapter\/ismail\/hijra/);
+});
+
 test('tree, relatives, separate women section and unified homepage are linked',()=>{
   assert.equal(prophets.length,25);
   assert.ok(women.length>=21);
@@ -73,7 +102,13 @@ test('tree, relatives, separate women section and unified homepage are linked',(
   assert.equal(muttalibChildren.filter(n=>n.gender==='son').length,10);
   assert.equal(muttalibChildren.filter(n=>n.gender==='daughter').length,6);
   assert.match(treePage('asma','women'),/data-graph="left"/);
-  assert.match(treePage('asma','women'),/data-scope="women"/);
+  const tree=treePage('asma','women');
+  assert.match(tree,/data-scope="women"/);
+  assert.match(tree,/<nav class="atlas-tabs"[^>]*>.*Пророки<\/a>.*Мухаммад ﷺ<\/a>.*Женщины<\/a><\/nav>/);
+  const yahya=prophetPage('yahya');
+  assert.match(yahya,/sunnah\.com\/muslim:162a/);
+  assert.match(yahya,/Позднее предание.*almerja\.com/);
+  assert.doesNotMatch(JSON.stringify(questions),/almerja\.com/);
   assert.match(relativePage('abu-bakr'),/Абу Бакр/);
   assert.match(womanPage('nusayba'),/Ухуде/);
   assert.match(portalHome(),/Женщины ислама/);

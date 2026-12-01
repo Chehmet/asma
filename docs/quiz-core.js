@@ -1,6 +1,6 @@
 import { questions,thematicIds } from './questions.js';
 import { read,save } from './ui.js';
-import { asmaQuiz,quranTopics } from './study.js';
+import { asmaQuiz,nameRoomLimit,quranTopics } from './study.js';
 
 export const contains = (array, id) => array.find(q=>q.id===id);
 export function shuffle(items,random=Math.random) {
@@ -12,6 +12,13 @@ export function shuffle(items,random=Math.random) {
   return output;
 }
 export const randomRounds = qs => shuffle(qs).map(q=>({q,choices:shuffle(q.options.map((_,i)=>i))}));
+export function roomRoundsFor(parts,pool) {
+  if (parts[0]!=='names'||parts[1]!=='set') return randomRounds(pool).slice(0,nameRoomLimit);
+  const required = pool.filter(question=>question.format==='meaning');
+  if (required.length>nameRoomLimit) return [];
+  const extra = shuffle(pool.filter(question=>question.format!=='meaning'));
+  return randomRounds([...required,...extra.slice(0,nameRoomLimit-required.length)]);
+}
 export const cleanQuiz = q => ({
   id:String(q.id), title:[...(q.title||[])], questions:(q.questions||[]).map(x=>({...x}))
 });

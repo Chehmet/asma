@@ -13,6 +13,16 @@ const list = (values, minimum=4) => [...new Set(values)].slice(0,minimum);
 const catalogue = Object.fromEntries(surahs.map(row=>[row[0],row]));
 export const asmaGroups = groups;
 export const asmaNames = names;
+export const nameRoomLimit = 40;
+export function selectedAsmaNames(ids) {
+  if (typeof ids !== 'string' || !/^[0-9]{1,2}(,[0-9]{1,2}){0,98}$/.test(ids)) return [];
+  const selection = new Set(ids.split(',').map(Number));
+  return names.filter(name => selection.has(name.id));
+}
+export function asmaSetTitle(ids) {
+  const count = selectedAsmaNames(ids).length;
+  return ['Выбранные имена · '+count, 'Selected names · '+count];
+}
 export const surahInfo = code => Object.hasOwn(catalogue,code)?catalogue[code]:undefined;
 export const surahTitle = row => [row[1],row[2]];
 export const audioByVerse = index => 'https://cdn.alislam.ru/quran/audio/128/ar.alafasy/'+index+'.mp3';
@@ -42,6 +52,10 @@ function nameQuestions(name, candidates) {
   return [meaning,reverse,Arabic];
 }
 export function asmaQuiz(group,id) {
+  if (group === 'set') {
+    const set = selectedAsmaNames(id);
+    return set.flatMap(name => nameQuestions(name,set));
+  }
   const focus=group==='name'?byId.get(Number(id)):null;
   const set=focus?list([focus,...related(focus),...names.filter(n=>n.group===focus.group),...names],4):
     names.filter(n=>group==='all'||n.group===group);

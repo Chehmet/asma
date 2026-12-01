@@ -1489,7 +1489,7 @@ textarea {
 
 .atlas-tabs {
   display:grid;
-  grid-template-columns:1fr 1.22fr;
+  grid-template-columns:repeat(3,minmax(0,1fr));
   background:#14201fe3;
   border:1px solid #52615b;
   border-radius:11px;
@@ -1498,10 +1498,11 @@ textarea {
 .atlas-tabs a {
   color:#d2dbd1;
   text-decoration:none;
-  padding:8px 12px;
+  padding:8px 5px;
   text-align:center;
   font-weight:650;
   font-size:.91rem;
+  white-space:nowrap;
   border-radius:9px;
 }
 
@@ -1877,7 +1878,6 @@ textarea {
   }
   .atlas-tools {
     width:100%;
-    grid-template-columns:1.1fr 1fr;
   }
   .atlas-tabs a {
     font-size:.79rem;

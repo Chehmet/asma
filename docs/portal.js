@@ -53,7 +53,7 @@ export function asmaPage(key,id) {
     'Read the meanings, compare related names and practice them in quizzes.'))+
     '<div class="actions">'+railLink(t('По темам','Browse themes'),route('names'))+
     railLink(t('Избранное','Favorites'),route('names','saved'))+
-    anchor(t('Смешанный квиз','Mixed quiz'),route('play','names','all'),'primary')+'</div>'+
+    anchor(t('Собрать квиз','Build a quiz'),route('quizzes','names'),'primary')+'</div>'+
     (favorite?'': '<div class="name-topics">'+Object.entries(asmaGroups).map(([id,title])=>
       railLink(tr(title),route('names','group',id))).join('')+'</div>')+
     '<label class="field finder">'+t('Найти имя или значение','Search by name or meaning')+

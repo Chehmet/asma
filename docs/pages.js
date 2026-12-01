@@ -1,7 +1,7 @@
 import { books,chapters,episodes,glossary,verseList,women,h } from './content.js';
 import { chapterReadings } from './chapter-readings.js';
 import { lessonDetails } from './lesson-details.js';
-import { prophets,byProphet } from './prophets.js';
+import { prophets,byProphet,prophetTraditions } from './prophets.js';
 import { personById,familyEdges } from './family.js';
 import { poolFor } from './quiz-core.js';
 import { esc,t,tr,route,anchor,icon,refs,record } from './ui.js';
@@ -113,6 +113,7 @@ function musaMemory() {
 }
 export function prophetPage(id) {
   const p=byProphet[id]; if(!p)return prophetIndex();
+  const tradition=prophetTraditions[id];
   const people=[...new Set([...p.people,...(id==='musa'?['musa-wife','madyan-father']:[])])].map(id=>personById[id]).filter(Boolean);
   return page(crumbs([prophetTitle(),route('prophets')],[tr(p.name),''])+
     '<div class="profile-hero"><div><div class="eyebrow">'+t('ПРОРОК В КОРАНЕ','PROPHET IN THE QURAN')+'</div>'+
@@ -121,7 +122,9 @@ export function prophetPage(id) {
     pic(p.image,t('Пейзаж как ассоциация с историей','Landscape associated with the story'))+'</div>'+
     (id==='musa'?section(t('Как запомнить историю Мусы','How to remember Musa’s story'))+musaMemory():'')+
     '<div class="columns profile-content"><div>'+section(t('История','Life and events'))+
-    '<div class="timeline">'+p.events.map((e,i)=>'<article id="prophet-event-'+i+'"><h3>'+esc(tr(e.title))+'</h3><p>'+esc(tr(e.body))+'</p>'+links(e.refs)+'</article>').join('')+'</div></div>'+
+    '<div class="timeline">'+p.events.map((e,i)=>'<article id="prophet-event-'+i+'"><h3>'+esc(tr(e.title))+'</h3><p>'+esc(tr(e.body))+'</p>'+links(e.refs)+'</article>').join('')+'</div>'+
+    (tradition?'<aside class="panel section-panel body-copy"><p class="muted">'+t('Позднее предание','Later tradition')+'</p>'+
+      '<h3>'+esc(tr(tradition.title))+'</h3><p>'+esc(tr(tradition.body))+'</p>'+links(tradition.refs)+'</aside>':'')+'</div>'+
     '<aside>'+section(t('Люди этой истории','People in this story'))+
     (people.length?'<div class="panel people-list">'+people.map(person=>'<div>'+peopleLink(person)+
       ((person.detail||person.role)?'<p>'+esc(tr(person.detail||person.role))+'</p>':'')+'</div>').join('')+'</div>':

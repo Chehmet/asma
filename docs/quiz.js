@@ -1,8 +1,10 @@
 import { questions } from './questions.js';
 import { bookById, chapterById, page, heading, section, crumbs, links, empty, verseBlock, questionCount, pic } from './pages.js';
 import { randomRounds, poolFor, drafts, shuffle } from './quiz-core.js';
-import { esc, t, tr, route, anchor, button, read, save } from './ui.js';
-import { asmaGroups,quranTopics,surahInfo,surahTitle,audioByVerse } from './study.js';
+import { esc, t, tr, route, anchor, button, read, save, icon } from './ui.js';
+import { asmaGroups,asmaSetTitle,quranTopics,surahInfo,surahTitle,audioByVerse } from './study.js';
+import { nameQuizPicker } from './name-quiz.js';
+import { surahs } from './surahs.js';
 import { byId } from './asma/names.js';
 import { drawQR } from './qr.js';
 
@@ -12,6 +14,7 @@ export function quizName(parts) {
   if(kind==='chapter')return tr(chapterById[y]?.title)||t('Квиз по главе','Chapter quiz');
   if(kind==='theme')return themeName(x);
   if(kind==='names'){
+    if(x==='set')return tr(asmaSetTitle(y));
     const name=byId.get(Number(y));
     if(x==='name'&&name)return t(name.ru,name.latin);
     return tr(Object.hasOwn(asmaGroups,x)?asmaGroups[x]:null)||t('Имена Аллаха','Names of Allah');
@@ -62,24 +65,49 @@ function resumeSolo(key,pool,title) {
     rounds:saved.rounds.map(([id,choices])=>({q:byId.get(id),choices})),
     results:saved.results.map(([id,correct])=>({q:byId.get(id),correct}))};
 }
-export function quizCatalog(bank=questions) {
-  const recent=read('solo-progress',[]).find(item=>item.index<item.rounds.length);
-  const resume=recent?'<div class="callout room-resume"><strong>'+t('Незавершённый квиз','Quiz in progress')+'</strong>'+
-    anchor(t('Продолжить квиз','Resume quiz'),route(...(recent.key.startsWith('shared/')?[]:['play']),...recent.key.split('/')),'primary')+'</div>':'';
-  return page('<div class="sira-cover quiz-cover">'+pic('night',t('Горный горизонт ночью','Mountain horizon at night'))+
-    '<div>'+heading(t('Квизы','Quizzes'),t('Повтори главу сиры, тему Корана или имена Аллаха.','Review a Sira chapter, a Quran topic or the names of Allah.'))+
-    '<div class="actions">'+anchor(t('Хиджра','The Hijra'),route('play','chapter','ismail','hijra'),'paper')+
-    anchor(t('Комната с друзьями','Room with friends'),route('room'),'hero-outline')+'</div></div></div>'+resume+
-    section(t('Сира по главам','Sira by chapter'))+'<div class="chapters">'+Object.values(chapterById).map(ch=>'<a class="chapter-card" href="'+route('play','chapter','ismail',ch.id)+'"><h3>'+esc(tr(ch.title))+'</h3><p>'+esc(tr(ch.detail))+'</p><small>'+
-      questionCount(poolFor(['chapter','ismail',ch.id],[],bank).length)+'</small></a>').join('')+'</div>'+
-    section(t('Коран','Quran'))+'<div class="chapters">'+Object.entries(quranTopics).map(([id,topic])=>
+const subjects = [
+  ['sira','Сира','Sira','book'],
+  ['names','Имена Аллаха','Names of Allah','spark'],
+  ['quran','Коран','Quran','book']
+];
+function siraQuizOptions(bank) {
+  return section(t('Сира по главам','Sira by chapter'))+
+    '<div class="chapters">'+Object.values(chapterById).map(ch=>
+      '<a class="chapter-card" href="'+route('play','chapter','ismail',ch.id)+'"><h3>'+esc(tr(ch.title))+
+      '</h3><p>'+esc(tr(ch.detail))+'</p><small>'+questionCount(poolFor(['chapter','ismail',ch.id],[],bank).length)+
+      '</small></a>').join('')+'</div><div class="actions section-panel">'+
+    anchor(themeName('women'),route('play','theme','women'))+'</div>';
+}
+function quranQuizOptions() {
+  return '<form class="panel quiz-surah-picker" data-form="surah-quiz">'+
+    '<label class="field">'+t('Квиз по суре','Quiz by surah')+'<select class="select" name="surah" required>'+
+    '<option value="" selected disabled>'+t('Выбери суру','Choose a surah')+'</option>'+
+    surahs.map(row=>'<option value="'+row[0]+'">'+row[0]+' · '+esc(tr(surahTitle(row)))+'</option>').join('')+
+    '</select></label><button class="button primary" type="submit">'+t('Начать квиз','Start quiz')+'</button></form>'+
+    section(t('Квизы по темам Корана','Quizzes by Quran topic'))+'<div class="chapters">'+
+    Object.entries(quranTopics).map(([id,topic])=>
       '<a class="chapter-card" href="'+route('play','quran',id)+'"><h3>'+esc(tr(topic.title))+'</h3><small>'+
       questionCount(topic.questions.length)+'</small></a>').join('')+'</div>'+
-    section(t('Имена Аллаха','Names of Allah'))+'<div class="actions">'+
-      anchor(t('Смешанный квиз','Mixed quiz'),route('play','names','all'),'primary')+
-      Object.entries(asmaGroups).map(([id,title])=>anchor(tr(title),route('play','names',id),'compact')).join('')+'</div>'+
-    section(t('Люди и пророки','People and prophets'))+'<div class="book-grid">'+['women','prophets'].map(theme=>'<a class="chapter-card" href="'+route('play','theme',theme)+'"><h3>'+esc(themeName(theme))+'</h3></a>').join('')+'</div>'+
-    '<div class="actions section-panel">'+anchor(t('Мои квизы','My quizzes'),route('editor'),'primary')+anchor(t('Квиз с друзьями','Quiz with friends'),route('room'))+'</div>');
+    '<div class="actions section-panel">'+anchor(themeName('prophets'),route('play','theme','prophets'))+'</div>';
+}
+export function quizCatalog(subject, mode, bank=questions) {
+  const active = subjects.some(([id])=>id===subject) ? subject : 'sira';
+  const recent = read('solo-progress',[]).find(item=>item.index<item.rounds.length);
+  const resume = recent ? '<div class="callout room-resume"><strong>'+t('Незавершённый квиз','Quiz in progress')+'</strong>'+
+    anchor(t('Продолжить квиз','Resume quiz'),route(...(recent.key.startsWith('shared/')?[]:['play']),...recent.key.split('/')),'primary')+'</div>' : '';
+  return page('<div class="sira-cover quiz-cover">'+pic('night',t('Горный горизонт ночью','Mountain horizon at night'))+
+    '<div>'+heading(t('Квизы','Quizzes'))+'<div class="actions">'+
+    anchor(t('Комната с друзьями','Room with friends'),route('room'),'hero-outline')+'</div></div></div>'+resume+
+    section(t('По чему сыграем?','What would you like to practice?'))+
+    '<nav class="quiz-subjects" aria-label="'+t('Темы квизов','Quiz subjects')+'">'+
+    subjects.map(([id,ru,en,symbol])=>'<a class="quiz-subject card" href="'+route('quizzes',id)+'"'+
+      (active===id?' aria-current="page"':'')+'><span class="portal-icon">'+icon(symbol,21)+'</span>'+
+      '<strong>'+esc(t(ru,en))+'</strong></a>').join('')+'</nav>'+
+    (active==='quran' ? quranQuizOptions() :
+      active==='names' ? nameQuizPicker(mode)+'<div class="actions section-panel">'+
+        anchor(t('Быстрый квиз по всем группам','Quick quiz across all groups'),route('play','names','all'),'compact')+'</div>' :
+        siraQuizOptions(bank))+
+    '<div class="actions section-panel">'+anchor(t('Мои квизы','My quizzes'),route('editor'))+'</div>');
 }
 export function soloPage(parts, share,bank=questions) {
   const key=parts.join('/');

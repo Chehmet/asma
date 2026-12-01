@@ -1,6 +1,8 @@
 import { t,esc,route,icon,read,save,setNotice } from './ui.js';
 import { questions } from './questions.js';
 import { library,chapterPage,prophetIndex,prophetPage,womenPage,womanPage,relativePage,page,heading,empty } from './pages.js';
+import { mountNameQuizPicker,nameQuizParts } from './name-quiz.js';
+import { nameRoomLimit,surahInfo } from './study.js';
 import { treePage,mountTree } from './tree.js';
 import { quizCatalog,soloPage,soloEvent,decorateQR } from './quiz.js';
 import { editorPage,editorChange,editorClick,editorSave,editorInput,editorImport } from './editor.js';
@@ -85,7 +87,7 @@ function render(updateRoute=false) {
     women:()=>womenPage(a),
     person:()=>womanPage(a),
     relative:()=>relativePage(a),
-    quizzes:()=>quizCatalog(questions),
+    quizzes:()=>quizCatalog(a,b,questions),
     progress:progressPage,
     play:()=>a==='surah'?quranPractice(b,refresh,(set,title)=>soloPage(parts.slice(1),{id:'surah-'+b,title,questions:set},questions)):
       soloPage(parts.slice(1),undefined,questions),
@@ -95,6 +97,8 @@ function render(updateRoute=false) {
   };
   navigation(first);
   main.innerHTML=(Object.hasOwn(body,first)?body[first]:body.home)();
+  const picker=main.querySelector('[data-form="name-quiz"]');
+  if(picker)mountNameQuizPicker(picker);
   if(first==='tree')mountTree(main.querySelector('[data-tree]'));
   if(first==='room')monitorRoom(parts.slice(1),()=>{
     const focused=main.contains(document.activeElement)?document.activeElement:null;
@@ -164,6 +168,13 @@ main.addEventListener('submit',event=>{
   if(form.dataset.form==='editor'){
     const result=editorSave(form);
     if(result)navigate(route('editor',result));
+  }else if(form.dataset.form==='name-quiz'){
+    const parts=nameQuizParts(form);
+    const destination=event.submitter?.value==='room'?'room':'play';
+    if(parts&&(destination==='play'||parts[2].split(',').length<=nameRoomLimit))navigate(route(destination,...parts));
+  }else if(form.dataset.form==='surah-quiz'){
+    const surah=new FormData(form).get('surah');
+    if(surahInfo(surah))navigate(route('play','surah',surah));
   }else if(form.dataset.form.startsWith('room-')){
     void roomForm(form,()=>render(),navigate);
   }
