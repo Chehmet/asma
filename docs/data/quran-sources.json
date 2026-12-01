@@ -1,0 +1,14 @@
+{
+  "arabic": "quran-uthmani",
+  "arabicProvider": "AlQuran Cloud",
+  "translationPublisher": "Rowwad Translation Center via QuranEnc.com",
+  "ru": {
+    "key": "russian_rwwad",
+    "version": "1.0.1"
+  },
+  "en": {
+    "key": "english_rwwad",
+    "version": "1.0.21"
+  },
+  "recitation": "Mishary Rashid Alafasy via AlQuran Cloud"
+}

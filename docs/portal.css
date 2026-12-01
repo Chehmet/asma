@@ -1,0 +1,126 @@
+:root {
+  --paper:#f7f5ef; --surface:#fffefb; --ink:#172e26; --muted:#52665e;
+  --line:#dce4da; --plum:#235747; --strong:#285e4d; --lav:#dcebe1; --wash:#edf2eb;
+  --peach:#f0e2c7; --green:#24594c; --mint:#e1eee6; --bad:#9b384a;
+}
+[hidden] { display:none !important; }
+.header-inner { min-height:72px; }
+.header-links { gap:clamp(.65rem,1.35vw,1.55rem); }
+.brand { white-space:nowrap; }
+.header-inner .my-quiz { display:none; }
+.portal-home { padding-top:clamp(1rem,3vw,2.2rem); }
+.portal-hero, .sira-cover { position:relative; isolation:isolate; display:grid; overflow:hidden; background:#152e26; color:#fff; border-radius:24px; }
+.portal-hero { min-height:clamp(370px,45vw,540px); align-items:center; }
+.portal-hero>img, .sira-cover>img { position:absolute; inset:0; width:100%; height:100%; object-fit:cover; z-index:-2; }
+.portal-hero::before, .sira-cover::before { content:""; position:absolute; inset:0; z-index:-1; background:linear-gradient(90deg,rgba(13,31,24,.98),rgba(17,34,26,.76) 42%,rgba(16,30,23,.21) 76%); }
+.portal-hero-copy, .sira-cover>div { padding:clamp(1.5rem,5vw,4.4rem); }
+.portal-hero h1 { font-size:clamp(3.2rem,7.8vw,7.5rem); line-height:.97; font-weight:400; letter-spacing:-.055em; }
+.portal-hero-copy p { margin:1.55rem 0 1.8rem; max-width:32rem; font-size:clamp(1rem,1.85vw,1.4rem); color:#f0f3e9; }
+.button.paper { background:#f1e4c9; border-color:#f1e4c9; color:#183127; }
+.button.hero-outline { color:#fff; background:#1b342bd9; border-color:#ffffff60; }
+.portal-sections { margin-top:clamp(1.5rem,3vw,2.7rem); }
+.portal-sections>h2 { margin-bottom:1rem; }
+.portal-cards { display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); gap:1rem; }
+.portal-card { min-width:0; display:grid; gap:.55rem; align-content:start; text-decoration:none; padding:1.17rem; }
+.portal-card h3 { font-family:var(--sans); font-size:1.2rem; }
+.portal-card p { color:var(--muted); font-size:.96rem; }
+.portal-icon { display:grid; place-items:center; width:2.55rem; height:2.55rem; border-radius:50%; background:var(--lav); color:var(--plum); }
+.portal-card.sira .portal-icon,.portal-card.books .portal-icon { background:#f1e4c9; color:#674b36; }
+.portal-card.names .portal-icon { background:#f4e3dc; color:#87513c; }
+.portal-card.women .portal-icon { background:#e9e3f2; color:#55446a; }
+.portal-path { margin-top:1.25rem; padding:1.3rem; display:flex; flex-wrap:wrap; gap:.8rem; justify-content:space-between; align-items:center; background:#e3ede4; border-radius:18px; }
+.portal-path p { color:var(--muted); margin-top:.4rem; }
+.topic-cards { margin-top:1.15rem; }
+.finder { margin:1.4rem 0 1rem; max-width:38rem; }
+.name-topics { margin-top:1.25rem; display:flex; flex-wrap:wrap; gap:.55rem; }
+.name-grid,.surah-grid { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:.8rem; }
+.name-card { text-decoration:none; }
+.name-card .arabic { text-align:right; color:var(--green); font-size:clamp(1.85rem,3vw,2.6rem); font-weight:500; line-height:1.3; }
+.name-card h3 { margin:.6rem 0 .25rem; }
+.name-card p { color:var(--muted); }
+.name-hero { display:flex; margin:.9rem 0 1.15rem; align-items:center; justify-content:space-between; gap:1.5rem; padding:clamp(1rem,4vw,2.7rem); border-radius:22px; background:#deece5; }
+.name-hero h1 { font-size:clamp(2rem,5vw,4.2rem); }
+.name-hero p { margin:.7rem 0 1rem; font-size:clamp(1rem,2vw,1.35rem); }
+.name-hero .arabic { font-size:clamp(3rem,8vw,6.8rem); color:var(--green); line-height:1.3; }
+.surah-entry { display:flex; align-items:center; gap:.7rem; text-decoration:none; padding:.9rem; }
+.surah-entry h3 { font-family:var(--sans); font-size:1rem; }
+.surah-entry small { color:var(--muted); }
+.surah-entry .arabic { font-size:1.14rem; margin-inline-start:auto; line-height:1.35; }
+.surah-num { color:var(--green); background:var(--lav); min-width:2.15rem; padding:.27rem .32rem; text-align:center; border-radius:8px; font-size:.8rem; font-weight:650; }
+.reader-head { display:flex; align-items:center; gap:.8rem; justify-content:space-between; padding-right:.3rem; }
+.reader-head .arabic { font-size:clamp(1.8rem,4vw,3.8rem); color:var(--green); line-height:1.3; }
+.reader-layout { display:grid; grid-template-columns:minmax(0,2fr) minmax(255px,.86fr); gap:1rem; align-items:start; }
+.verse-tools { display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:.5rem; }
+.verse-key { font-weight:650; font-size:.95rem; color:var(--green); }
+.verse-panel { scroll-margin-top:6rem; }
+.verse-panel.selected-verse { border-color:#7ba695; }
+.verse-panel .arabic { font-size:clamp(1.65rem,4vw,2.65rem); line-height:1.85; margin:1rem 0; color:#1e4638; }
+.translation { white-space:pre-line; }
+.verse-tafsir { margin-top:.85rem; padding-top:.7rem; border-top:1px solid var(--line); }
+.verse-tafsir summary { cursor:pointer; padding:.35rem 0; font-weight:600; }
+.recitation { margin-top:.65rem; }
+.recitation audio { width:100%; display:block; min-height:45px; }
+.recitation small { display:block; margin-top:.3rem; color:var(--muted); }
+.recitation .cite { padding:.1rem .25rem; }
+.practice-panel { background:#f1e4cb; }
+.clean-links { list-style:none; padding:0; display:grid; gap:.45rem; margin:.6rem 0 0; }
+.quiz-type { display:inline-block; padding:.22rem .58rem; background:var(--lav); color:var(--green); border-radius:8px; font-size:.85rem; margin:.2rem 0 .65rem; }
+.quiz-arabic { font-size:clamp(2.4rem,5vw,4rem); padding:.3rem .6rem .8rem; text-align:center; color:var(--green); }
+.option .option-arabic { font-size:1.25rem; line-height:1.6; }
+.quiz-recitation { margin:0 0 1rem; }
+.sira-cover { min-height:260px; margin-bottom:1.3rem; }
+.sira-cover h1,.sira-cover .page-heading p { color:#fff; }
+.sira-cover .page-heading { margin-top:0; }
+.atlas-pan { position:absolute; z-index:5; left:clamp(.8rem,3vw,2.4rem); top:50%; display:grid; grid-template-columns:repeat(3,38px); gap:4px; transform:translateY(-50%); }
+.atlas-pan .pan-up { grid-column:2; grid-row:1; }
+.atlas-pan .pan-left { grid-column:1; grid-row:2; }
+.atlas-pan .pan-down { grid-column:2; grid-row:2; }
+.atlas-pan .pan-right { grid-column:3; grid-row:2; }
+.atlas-pan button { color:#e7eecf; background:#142624e8; border:1px solid #536963; border-radius:9px; height:38px; font-size:1.22rem; }
+.atlas-pan button:is(:hover,:focus-visible) { background:#38544d; }
+.atlas-legend a { color:#eadfbd; }
+.atlas-viewport { touch-action:none; }
+@media (max-width:1020px) {
+  .portal-cards { grid-template-columns:repeat(2,minmax(0,1fr)); }
+  .name-grid,.surah-grid { grid-template-columns:repeat(2,minmax(0,1fr)); }
+}
+@media (max-width:720px) {
+  .reader-layout { display:flex; flex-direction:column; }
+  .reader-layout>:is(aside,article) { width:100%; }
+  .reader-layout aside { order:-1; }
+  .reader-layout aside>.panel:not(.practice-panel) { display:none; }
+  .reader-layout aside>.practice-panel { padding:1rem; gap:.45rem; }
+  .reader-layout .reader-audio { order:-2; }
+  .portal-hero { min-height:350px; }
+  .portal-hero::before,.sira-cover::before { background:linear-gradient(90deg,#11291feb,#12271e77); }
+  .atlas-pan { top:49%; left:.65rem; grid-template-columns:repeat(3,32px); }
+  .atlas-pan button { height:32px; }
+}
+@media (max-width:470px) {
+  .portal-home { padding-top:1rem; }
+  .portal-hero h1 { max-width:10ch; }
+  .portal-cards,.surah-grid { gap:.6rem; }
+  .portal-card { padding:.85rem; }
+  .portal-card h3 { font-size:1.05rem; }
+  .portal-card p { font-size:.85rem; }
+  .surah-entry { padding:.66rem; }
+  .surah-entry .arabic { display:none; }
+  .name-hero { flex-wrap:wrap; }
+}
+
+.reading-section p+p { margin-top:.85rem; }
+.lesson-video { width:100%; min-width:0; border-radius:12px; background:#162b22; }
+.journey-stops { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:.55rem; margin:.9rem 0 1.15rem; }
+.journey-stops>div { padding:.65rem; border-radius:10px; background:var(--lav); display:grid; gap:.3rem; align-content:start; }
+.journey-stops strong { font-family:var(--serif); color:var(--plum); }
+.journey-stops span { font-size:.82rem; color:var(--muted); line-height:1.35; }
+@media (max-width:380px) { .journey-stops { grid-template-columns:1fr; } }
+
+
+@media (min-width:851px) and (max-width:1160px) {
+  .header-inner { gap:.7rem; }
+  .header-links { gap:.65rem; }
+  .header-links a,.header-actions .host-nav { font-size:.84rem; }
+  .brand { font-size:.95rem; }
+}
+

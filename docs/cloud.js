@@ -68,17 +68,19 @@ async function refresh() {
   return refreshing;
 }
 
-export async function guest() {
+const captchaPayload = token => token ? { gotrue_meta_security: { captcha_token: token } } : {};
+
+export async function guest(captchaToken) {
   const current = await refresh();
   if (current) return current;
   if (!signingIn) {
-    signingIn = request('/auth/v1/signup', { body: { data: {} } })
+    signingIn = request('/auth/v1/signup', { body: { data: {}, ...captchaPayload(captchaToken) } })
       .then(receive).finally(() => { signingIn = null; });
   }
   return signingIn;
 }
 
-export async function sendSignInEmail(email, redirectTo) {
+export async function sendSignInEmail(email, redirectTo, captchaToken) {
   const bytes = crypto.getRandomValues(new Uint8Array(32));
   const verifier = Array.from(bytes, byte => byte.toString(16).padStart(2, '0')).join('');
   const digest = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(verifier));
@@ -86,7 +88,7 @@ export async function sendSignInEmail(email, redirectTo) {
     .replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
   const params = new URLSearchParams({ redirect_to: redirectTo });
   await request('/auth/v1/otp?' + params, {
-    body: { email, create_user: true, code_challenge: challenge, code_challenge_method: 's256' }
+    body: { email, create_user: true, code_challenge: challenge, code_challenge_method: 's256', ...captchaPayload(captchaToken) }
   });
   save(verifierKey, verifier);
 }
@@ -140,5 +142,5 @@ export async function signout() {
 export async function rpc(name, body = {}) {
   const current = await refresh();
   if (!current) throw new Error('Sign in required');
-  return request('/rest/v1/rpc/aq_' + name, { body, token: current.access_token });
+  return request('/rest/v1/rpc/kp_' + name, { body, token: current.access_token });
 }
