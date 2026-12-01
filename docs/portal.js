@@ -24,7 +24,7 @@ const practice=(description,parts)=>'<div class="panel practice-panel stack"><h2
 
 export function portalHome() {
   return page('<section class="portal-hero">'+pic('road',t('Горная дорога на закате','A mountain road at sunset'))+
-    '<div class="portal-hero-copy"><h1>'+t('Книга и путь','The Book and the Path')+'</h1><p>'+
+    '<div class="portal-hero-copy"><h1>'+t('Асма','Asma')+'</h1><p>'+
     t('Читайте Коран, изучайте сиру и имена Аллаха. Закрепляйте изученное в квизах самостоятельно или с друзьями.',
       'Read the Quran, explore the Sira and study the names of Allah. Practice on your own or play a quiz with friends.')+
     '</p><div class="actions">'+anchor(t('Квиз по хиджре','Take the Hijra quiz'),route('play','chapter','ismail','hijra'),'paper')+

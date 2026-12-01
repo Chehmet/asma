@@ -36,7 +36,7 @@ function navigation(first) {
   const activeRoom=resumeRoom();
   const inRound=first==='room'&&roomInProgress((routeNow()[2]||'').toUpperCase());
   const locale=t('ru','en');
-  header.innerHTML='<div class="container header-inner"><a class="brand" href="'+route('home')+'"><span class="brand-mark">'+icon('book',20)+'</span>'+t('Книга и путь','The Book and the Path')+'</a>'+
+  header.innerHTML='<div class="container header-inner"><a class="brand" href="'+route('home')+'"><span class="brand-mark">'+icon('book',20)+'</span>'+t('Асма','Asma')+'</a>'+
     (inRound?'':'<nav class="header-links '+(menuOpen?'open':'')+'" id="navigation" aria-label="'+t('Разделы сайта','Site sections')+'">'+nav(first)+'</nav>')+
     '<div class="header-actions"><div class="locale" aria-label="'+t('Язык','Language')+'">'+
     ['ru','en'].map(l=>'<button type="button" data-action="language" data-key="'+l+'" aria-pressed="'+(locale===l)+'">'+l.toUpperCase()+'</button>').join('')+'</div>'+
@@ -45,7 +45,7 @@ function navigation(first) {
       t('Вернуться в игру','Resume game')+'</a>':'<a class="button primary compact host-nav" href="'+route('room')+'">'+t('Играть вместе','Play together')+'</a>')+
     '<button class="button compact icon mobile-menu" type="button" data-action="menu" aria-label="'+t('Меню','Menu')+'" aria-controls="navigation" aria-expanded="'+menuOpen+'">'+icon('menu',18)+'</button>')+'</div></div>';
   footer.hidden=first==='tree'||inRound;
-  footer.innerHTML='<div class="container footer-inner"><span>'+t('Книга и путь','The Book and the Path')+'</span><div class="actions">'+
+  footer.innerHTML='<div class="container footer-inner"><span>'+t('Асма','Asma')+'</span><div class="actions">'+
     '<a href="'+route('prophets')+'">'+t('Все 25 пророков','All 25 prophets')+'</a><a href="'+route('books','ismail')+'">'+t('Сира','Sira')+'</a></div></div>';
   document.querySelector('.skip').textContent=t('К содержанию','Skip to content');
 }
@@ -68,7 +68,7 @@ function render(updateRoute=false) {
   }
   disposeCaptcha(main);
   document.documentElement.lang=t('ru','en');
-  document.title=t('Книга и путь','The Book and the Path');
+  document.title=t('Асма','Asma');
   const current=location.hash;
   const refresh=()=>{
     if(location.hash===current)render();

@@ -1,4 +1,4 @@
-# Книга и путь / The Book and the Path
+# Асма / Asma
 
 [English](#english) · [Источники и издания](SOURCES.md)
 
